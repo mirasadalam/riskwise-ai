@@ -1,0 +1,14 @@
+.venv*/
+*.db*
+.env
+__pycache__/
+*.log
+*.png
+*.pdf
+*.zip
+*.local.*
+node_modules/
+qa-results/
+.env.*
+!.env.example
+!docs/*.png

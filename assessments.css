@@ -1,0 +1,95 @@
+/* Assessment workspace */
+.composer,.twins,.methods{display:grid;gap:20px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.composer{grid-template-columns:minmax(0,1.95fr) minmax(280px,1fr);align-items:start}
+.composer form,.histTitle>div{min-width:0}
+#composer section{padding:26px}
+#composer label,#composer legend{font-size:14px;font-weight:620;margin:19px 0 8px}
+#composer .row span{padding-top:12px}
+#composer input:not([type=radio]),#composer textarea{width:100%;padding:12px 14px;line-height:1.65;font:inherit;border-color:var(--muted)}
+#composer textarea{line-height:1.65;min-height:150px}
+#composer :is(input,textarea)::placeholder{color:var(--muted)}
+#composer fieldset{padding:0;border:0;min-width:0;margin:18px 0 0}
+#composer legend{padding:0}
+.methods{gap:12px}
+#composer .methods label{margin:0;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:16px;font-weight:450}
+#composer .methods label:has(:checked){background:var(--soft);border-color:var(--violet);box-shadow:inset 0 0 0 1px var(--violet)}
+#composer .methods label:has(:disabled){cursor:not-allowed;background:var(--canvas)}
+.methods input[type=radio]{float:right;width:18px;height:18px;min-height:0;accent-color:var(--violet);margin:2px 0}
+.methods label span,.ideas h2{display:flex;align-items:center;gap:9px;font-weight:650;margin:0}
+.methods svg,.ideas svg{color:var(--violet)}
+.methods label p{font-size:13px;margin-top:9px}
+#methodInfo,#createError:not(:empty){margin-top:14px}
+#createError{color:var(--ink);font-weight:600}
+.composeEnd{display:flex;gap:8px;justify-content:space-between;margin-top:20px;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.ideas{display:grid;gap:18px}
+.ideas p{margin:10px 0;font-size:14px;line-height:1.6}
+.ideas button{width:100%;margin-top:10px;justify-content:flex-start;text-align:left;font-size:13px}
+.ideas button svg:last-child{margin-left:auto}
+.ideas section:last-child,.overview .delta5{background:var(--soft);border-color:transparent}
+.ideas p:last-child{margin-bottom:0}
+#working{width:min(92%,440px)}#working p{margin-top:10px}
+#working h2:before{content:"";display:inline-block;height:14px;width:14px;border:3px solid var(--track);border-top-color:var(--violet);border-radius:50%;vertical-align:middle;margin-right:10px}
+@media(prefers-reduced-motion:no-preference){#working h2:before{animation:work5 .9s linear infinite}@keyframes work5{to{transform:rotate(360deg)}}}
+.overview #archive{padding:0}
+#reset5[hidden]{display:none}#reset5{margin-left:auto}
+.historyRow{padding:21px 24px;border-top:1px solid var(--line)}
+.histMain{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 155px 162px auto;gap:14px}
+.histTitle,.histScore,.appIcon,.historyLinks,.compareScore,.delta5{display:flex;align-items:center;gap:12px}
+.appIcon{width:46px;height:46px;flex-shrink:0;background:var(--soft);color:var(--violet);border-radius:12px;justify-content:center}
+.overview .reportName{background:none;border:none;min-height:0;font-size:16px;letter-spacing:-.3px;padding:2px 0;text-align:left;display:block;overflow-wrap:anywhere}
+.histScore{gap:8px}.histScore b{font-size:16px}.stamp{font-size:13px;font-weight:550}
+.historyLinks{float:right;gap:14px}
+.historyRow details{max-width:none;margin:12px 0 0 58px;padding-top:8px}
+.historyRow summary{width:fit-content;max-width:100%;font-weight:550}
+.historyRow:after{content:'';display:block;clear:both}
+.historyRow details[open]>p,.distribution details p{clear:both;padding-top:10px;font-size:14px;white-space:pre-wrap}
+.compareCard{display:flex;flex-direction:column;align-items:stretch}
+.compareCard label{margin-top:0}
+.compareCard select{font-size:17px;font-weight:620;width:100%;text-overflow:ellipsis;padding:10px;letter-spacing:-.4px}
+.compareCard .meta{margin:10px 0}
+.compareScore{font-size:16px;color:var(--muted);gap:6px}
+.compareScore>b{font-size:42px;line-height:1.45;letter-spacing:-2px;color:var(--ink)}
+.compareScore .sev{margin-left:10px}
+.scoreTrack,.scoreTrack div{height:9px;border-radius:10px;background:var(--track)}
+.scoreTrack div{background:var(--violet)}
+.focus5{background:var(--canvas);border-radius:12px;padding:18px;margin:20px 0 12px;flex:1}
+.focus5 p{color:var(--ink);font-size:14px;line-height:1.6;margin:10px 0}
+.focus5 h2{font-size:17px;flex:1 1 170px}
+.delta5 svg{color:var(--violet);width:26px;height:26px}
+.delta5 h2{font-size:16px}.delta5 p{margin-top:3px}
+.profile5{display:grid;grid-template-columns:2fr 1fr 1fr;border-top:1px solid var(--line);padding:12px 0;text-align:center}
+.profile5 :first-child{text-align:left}
+.profile5:first-of-type{margin-top:14px;border:0;color:var(--muted)}
+.profile5:last-child{padding-bottom:0}
+.distribution .hole{background:var(--paper)}
+.distribution .tip{background:var(--soft);color:var(--ink)}
+.distribution .legend{gap:6px;font-size:13px}
+.distribution .donut{padding:22px 0}
+.distribution details{margin-top:16px}
+@media(max-width:1220px){
+.histMain{grid-template-columns:minmax(0,1fr) auto}
+.histMain .actions,.histScore{justify-self:end}
+.historyRow details{margin-left:0}
+#archive .regTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1080px){
+.composer{grid-template-columns:100%}
+.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}
+.distribution .donut{flex-wrap:wrap;gap:15px}
+.distribution .legends{width:100%}
+}
+@media(max-width:760px){
+#composer section,.historyRow{padding:16px}
+#composer input,#composer textarea{font-size:16px}
+.composer,.twins,.methods,.ideas,.histMain{grid-template-columns:100%;gap:12px}
+.historyRow .actions,.histScore{justify-self:start}
+.historyLinks{float:none;gap:18px}
+.historyRow details{padding:0;margin:0}
+.appIcon{width:35px;height:35px}
+.histMain{gap:10px}
+.stamp p{display:inline;margin-right:8px}
+.overview .composeEnd button{flex:1 1 140px;padding-inline:8px}
+.compareCard select{font-size:16px}
+.distribution .legends{width:51%}
+.delta5{align-items:flex-start}
+}
