@@ -157,12 +157,12 @@ function overview(){
  <div><h2>Overall risk ${term('average')}</h2>${v?pill(band(v)):'No score'}<p>Active risk average</p>${exposure(active)}</div></div>
  ${top?`<div class="priority"><div class="eyebrow">Highest priority</div><h2>${esc(top.title)}</h2>
  <p>${esc(top.action)}</p><div class="owner">Owner <b>${esc(top.owner)}</b></div></div>
- <div class="review"><div><b>${top.score}/25</b> ${pill(top.level)}</div>
+ <div class="review"><div><b>${top.score}/25</b> ${pill(top.level)}${confidenceTag(x,top.i)}</div>
  <button class="primary" onclick="inspectRisk(${top.i})">Review risk ${svg('arrow')}</button></div>`:
  `<div class="priority"><h2>${rs.length?'All risks mitigated':'No risks recorded'}</h2><p>Record a risk to include it in the active score.</p></div><button onclick="edit(-1)">Add risk</button>`}</section>
  <section class="priorities"><div class="row"><h2>Next risks</h2><button class="link" onclick="route(1)">View register ${svg('arrow')}</button></div>
  ${active.length>1?`<div class="gridRow heading"><span>Risk</span><span>Score</span><span>Owner</span><span>Recommended action</span><span></span></div>`:''}
- ${active.slice(1,5).map(r=>`<button class="gridRow riskRow" onclick="inspectRisk(${r.i})"><span><b>${esc(r.title)}</b><small>${r.category}</small></span><span class="rating"><b>${r.score}</b>${pill(r.level)}</span><span class="who">${esc(r.owner)}</span><span class="what">${esc(r.action)}</span>${svg('arrow')}</button>`).join('')||'<p class="empty">No additional active risks.</p>'}</section>
+ ${active.slice(1,5).map(r=>`<button class="gridRow riskRow" onclick="inspectRisk(${r.i})"><span><b>${esc(r.title)}</b><small>${r.category}</small></span><span class="rating"><b>${r.score}</b>${pill(r.level)}${confidenceTag(x,r.i)}</span><span class="who">${esc(r.owner)}</span><span class="what">${esc(r.action)}</span>${svg('arrow')}</button>`).join('')||'<p class="empty">No additional active risks.</p>'}</section>
  <section class="trendCard"><div class="row"><h2>Risk trend</h2>${x.history.length>1?'<span class="sub">Last 12 recorded changes</span>':''}</div>${trend(x.history||[])}</section>
  <div class="analytics"><section><h2>Risk heatmap ${term('matrix')}</h2><p>All risks. Select a cell to filter the register.</p><div class="matrix" role="group" aria-label="Risk counts by likelihood and impact">${matrix()}</div><div class="mapKey" role="group" aria-label="Severity score ranges">${['Low','Moderate','High','Critical'].map((l,i)=>`<span class="${l}">${l} ${['1–4','5–9','10–16','17–25'][i]}</span>`).join('')}</div></section>
  <section><h2>Category breakdown</h2><p>All ${rs.length} risks, including mitigated items</p>
@@ -173,7 +173,7 @@ function guide(id=current.id){
  $('#form').innerHTML=`<div class="row"><h2>Scenario & scoring</h2><button type="button" onclick="this.closest('dialog').close()">Close</button></div>
  <h3>Source · ${x.source==='Groq'?'Submitted scenario':x.source}</h3><p>${esc(x.scenario)}</p>${x.tokens!=null?`<p>Reported usage · ${x.tokens} tokens</p>`:''}
  ${x.context?`<h3>AI-generated context</h3><p>${esc(x.context)}</p><p>Groq drafts use the submitted scenario. Individual recommendations may include assumptions or human edits. No external evidence was retrieved.</p>`:''}
- <h3>How the score works</h3><p>${scoreMath(x)}</p><p>Pending and unverified suggestions count until rejected or mitigated. Rejected items can be restored in the register.</p><p>Likelihood × impact, each rated 1–5. The overall score is the mean of open and in-progress scores rounded to the nearest integer, with halves rounded up. No active risks means no score. Ties in the priority list favour higher impact.</p>
+ <h3>How the score works</h3><p>${scoreMath(x)}</p><p>Pending and unverified suggestions count until rejected or mitigated. Rejected items can be restored in the register.</p><p>Likelihood × impact, each rated 1–5. The overall score is the mean of open and in-progress scores rounded to the nearest integer, with halves rounded up. No active risks means no score. Ties in the priority list favour higher impact. In the register you can instead break ties by reviewer confidence in the evidence for likelihood. Confidence never changes the score.</p>
  <p>Low 1–4 · Moderate 5–9 · High 10–16 · Critical 17–25</p>
  <p>History begins when tracking starts. Each point represents a saved change in the rounded score, active count or active critical/high counts. Spacing follows change order, not elapsed time.</p>`
  $('#form h2').id='guideTitle'
@@ -190,14 +190,16 @@ async function startDashboard(){
 }
 
 
-function term(key){
+function term(key,suffix=""){
  const explanations={
+  confidence:['Evidence confidence','How well the evidence supports likelihood. Low means an assumption, Medium means partial support and High means direct, current support. Unrated means no judgment yet. Confidence never changes the score.'],
   average:['Overall risk','The rounded mean of open and in-progress risk scores. Mitigated and rejected items are excluded.'],
   matrix:['Heatmap','Rows show likelihood. Columns show impact. Select a cell to see its risks, including mitigated ones.'],
   rating:['Risk score','Likelihood measures how likely the event is. Impact measures how serious it would be. Multiply the two ratings, each from 1 to 5.'],
   status:['Mitigated','A mitigated risk stays in the register with its rating but leaves the active average.']
  }
  const [name,description]=explanations[key]
+ key+=suffix
  return '<button type="button" class="tipBtn" aria-label="Explain '+name+'" aria-describedby="tip-'+key+'" onfocus="showTerm(this)" onmouseenter="showTerm(this)" onclick="showTerm(this)">'+svg('info')+'</button><span id="tip-'+key+'" role="tooltip" class="termText" hidden>'+description+'</span>'
 }
 function hideTerm(){

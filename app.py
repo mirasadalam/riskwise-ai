@@ -108,6 +108,7 @@ def report(data):
         story.append(KeepTogether([Spacer(1,10),p(f"{r['level']}   /   {r['title']}","Heading3"),
             p(f"{r['category']}   |   {r['likelihood']} × {r['impact']} = {r['score']}   |   {r['status']}"),
             p("Review: " + review["state"]) if review["state"] else Spacer(1,1),
+            p("Evidence confidence: " + review["confidence"] + " (reviewer assessment of likelihood)"),
             p("Reviewer evidence: " + review["evidence"]) if review["evidence"] else Spacer(1,1),
             p(r["reason"]),p(r["owner"]+" — "+r["action"])]))
     def footer(canvas, doc):

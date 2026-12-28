@@ -25,6 +25,21 @@ Keep the terminal open while using the app. Press Ctrl+C in that terminal to sto
 3. Compare distributions across scenarios. Compare percentages alongside counts because register sizes differ. Export PDF includes all recorded risks even when a filter is active.
 4. Select New assessment and Manual entry to add your own risks without sending data to a model.
 
+## Evidence confidence
+
+Open a risk and choose **Edit risk**. Rate how well the evidence supports its likelihood estimate. A reviewer assigns this label. The language model cannot set it.
+
+| Rating | Meaning |
+|---|---|
+| Unrated | No assessment of evidence strength yet. This is the default for old and new entries. |
+| Low | The estimate rests mainly on assumptions. |
+| Medium | Partial or indirect support. Include a reference or note. |
+| High | Direct, current support. Include a reference or note. |
+
+The app checks that a note is present for Medium and High. It cannot verify that a source is reliable. A low confidence rating can still accompany a critical risk. Confidence never changes likelihood × impact, severity or the active average.
+
+The default priority order breaks ties by higher impact. In the register, choose **Score · Verify first** to inspect unrated or weakly supported estimates first within equal scores, or **Score · Strongest evidence** to see better supported estimates first. Both keep higher scores first. Save the sort with a view. Confidence appears in the risk history and CSV and PDF exports.
+
 ## Review and export
 
 - Open a risk to see its calculation, review state and recorded changes. Accept a suggestion, edit its ratings or add evidence, or reject it. Rejected suggestions leave the totals and can be restored from the register. Pending and unverified entries count while active.

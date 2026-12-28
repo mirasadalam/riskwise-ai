@@ -9,6 +9,9 @@ def counts(data):
     return levels.count("Critical"), levels.count("High")
 
 
+CONFIDENCE = ("Unrated", "Low", "Medium", "High")
+
+
 def prepare(data):
     data.setdefault("revision", 0)
     data.setdefault("rejected", [])
@@ -19,6 +22,10 @@ def prepare(data):
             if data.get("source") == "Groq" and origin != "Manual":
                 state = {"Groq": "Pending", "Edited": "Edited"}.get(origin, "Unverified")
             data["reviews"].append(dict(state=state, evidence="", events=[]))
+
+
+    for review in data["reviews"] + [r["review"] for r in data["rejected"]]:
+        review.setdefault("confidence", "Unrated")
 
 
 def log(review, action, changes=None):
@@ -59,26 +66,33 @@ def update(data, request, index, decision):
         if not isinstance(evidence, str) or len(evidence) > 800:
             raise ValueError
         evidence = evidence.strip()
+        prior = "Unrated" if index == -1 else reviews[index]["confidence"]
+        confidence = request.get("confidence", prior)
+        if confidence not in CONFIDENCE:
+            raise ValueError
+        if confidence in ("Medium", "High") and not evidence:
+            raise ValueError("Evidence required")
         if index == -1:
             risks.append(risk)
             origins.append("Manual")
-            reviews.append(dict(state=None, evidence=evidence, events=[]))
-            log(reviews[-1], "Added")
+            reviews.append(dict(state=None, evidence=evidence, confidence=confidence, events=[]))
+            log(reviews[-1], "Added", {"confidence": [None, confidence]})
         else:
             review = reviews[index]
-            previous = dict(risks[index], evidence=review["evidence"])
-            changes = {k: [previous.get(k), v] for k, v in dict(risk, evidence=evidence).items()
+            previous = dict(risks[index], evidence=review["evidence"], confidence=prior)
+            changes = {k: [previous.get(k), v] for k, v in dict(risk, evidence=evidence, confidence=confidence).items()
                        if v != previous.get(k)}
             if changes:
                 old = previous["likelihood"] * previous["impact"]
                 new = risk["likelihood"] * risk["impact"]
                 if old != new:
                     changes["score"] = [old, new]
-                if review["state"]:
+                if review["state"] and changes.keys() - {"confidence"}:
                     review["state"] = "Edited"
+                review["confidence"] = confidence
                 review["evidence"] = evidence
                 log(review, "Edited", changes)
-                if origins[index] not in ("Manual", "Legacy"):
+                if changes.keys() - {"confidence"} and origins[index] not in ("Manual", "Legacy"):
                     origins[index] = "Edited"
                 risks[index] = risk
     data["revision"] += 1

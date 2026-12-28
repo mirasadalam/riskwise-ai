@@ -177,7 +177,7 @@ function comparisonPage(){
  <div class="compareScore"><b>${s.score??'—'}</b> / 25 ${s.score?pill(band(s.score)):'No score'}${exposure(s.active)}</div>
  <div class="scoreTrack"><div style="width:${(s.score||0)*4}%"></div></div>
  <div class="focus5"><div class="eyebrow">Highest active risk</div>
- ${t?`<div class="row"><h2>${esc(t.title)}</h2>${pill(t.level)}</div><p>${esc(t.action)}</p><div class="owner">Owner <b>${esc(t.owner)}</b></div>`:'<p>No active risks recorded.</p>'}</div>
+ ${t?`<div class="row"><h2>${esc(t.title)}</h2>${pill(t.level)}</div>${confidenceTag(x,x.risks.indexOf(t))}<p>${esc(t.action)}</p><div class="owner">Owner <b>${esc(t.owner)}</b></div>`:'<p>No active risks recorded.</p>'}</div>
  <div class="row"><button class="link" onclick="openReport(${x.id},1)">View register ${svg('arrow')}</button>${pdf5(x)}</div>
  </section>`}).join('')}</div>
  <section class="delta5">${svg('compare')}<div><h2>${headline}</h2><p>Scores are rounded averages of unmitigated risks. Differences between scenarios do not establish a trend.</p></div></section>

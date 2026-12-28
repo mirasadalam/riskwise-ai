@@ -40,6 +40,25 @@ class RiskTests(unittest.TestCase):
         for review in data["reviews"]:
             self.assertEqual(review["events"][0]["changes"]["owner"][1],"Team")
 
+    def test_confidence(self):
+        data=dict(source="Groq", origins=["Groq"], risks=[self.sample.copy()])
+        app.reviews.prepare(data)
+        r=data["reviews"][0]
+        self.assertEqual(r["confidence"],"Unrated")
+        for level in ["Medium","High","Invalid",3,None]:
+            with self.assertRaises(ValueError):
+                app.reviews.update(data,dict(risk=self.sample,confidence=level,evidence="  "),0,False)
+        app.reviews.update(data,dict(risk=self.sample,confidence="High",evidence="Audit"),0,False)
+        self.assertEqual(r["events"][-1]["changes"]["confidence"],["Unrated","High"])
+        app.reviews.update(data,dict(action="Accept"),0,True)
+        app.reviews.update(data,dict(risk=self.sample,confidence="Medium"),0,False)
+        self.assertEqual(r["state"],"Accepted")
+        app.reviews.bulk_update(data,dict(indices=[0],changes={"owner":"Review team"}))
+        app.reviews.update(data,dict(action="Reject"),0,True)
+        app.reviews.update(data,dict(action="Restore"),0,True)
+        self.assertEqual(data["reviews"][0]["confidence"],"Medium")
+        self.assertEqual(app.active_score(data),(20,1))
+
     def test_scores(self):
         for l in range(1, 6):
             for i in range(1, 6):

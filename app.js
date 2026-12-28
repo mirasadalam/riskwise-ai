@@ -66,8 +66,18 @@ function edit(index){
  '<div class="pair">'+select('category','Category',['Security','Operations','Financial','Compliance','Strategic'])+select('status','Status',['Open','In progress','Mitigated'])+'</div>'+
  '<div class="pair">'+select('likelihood','Likelihood · 1 rare to 5 almost certain',[1,2,3,4,5])+select('impact','Impact · 1 minor to 5 severe',[1,2,3,4,5])+'</div>'+
  field('reason','Reason and assumptions')+field('action','Mitigation plan')+field('owner','Owner role',65)+
- '<label>Evidence or reference (optional)<textarea name="evidence" maxlength="800" rows="2">'+esc(current.reviews[index]?.evidence)+'</textarea></label>',
- 'Save risk','/risk',({evidence,...risk})=>({id:current.id,index,revision:current.revision,evidence,risk:{...risk,likelihood:+risk.likelihood,impact:+risk.impact}}))
+ '<label>Evidence confidence<select name="confidence" aria-describedby="confidenceHelp" onchange="requireEvidence(this)">'+sel(confidenceLevels,current.reviews[index]?.confidence||'Unrated')+'</select></label>'+
+ '<p id="confidenceHelp">How well does the evidence support likelihood? Low: assumption. Medium: indirect or partial evidence. High: direct, current evidence. Leave unrated until reviewed.</p>'+
+ '<label><span id="evidenceLabel">Evidence or reference (optional)</span><textarea name="evidence" maxlength="800" rows="2">'+esc(current.reviews[index]?.evidence)+'</textarea></label>',
+ 'Save risk','/risk',({evidence,confidence,...risk})=>({id:current.id,index,revision:current.revision,evidence,confidence,risk:{...risk,likelihood:+risk.likelihood,impact:+risk.impact}}))
+ requireEvidence($('#form [name=confidence]'))
+}
+function requireEvidence(select){
+ const field=select.form.elements.evidence
+ field.required=['Medium','High'].includes(select.value)
+ $('#evidenceLabel').textContent='Evidence or reference '+(field.required?'(required)':'(optional)')
+ field.oninput=()=>field.setCustomValidity(field.required&&!field.value.trim()?'Describe the evidence supporting this rating.':'')
+ field.oninput()
 }
 setupRegister()
 startDashboard()

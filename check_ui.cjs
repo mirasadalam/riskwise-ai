@@ -60,7 +60,7 @@ async function check(){
    record.gaugeContrast=ratios
   }
   results.push({width,theme,view,...record})
-  if(shot)await p.screenshot({path:folder+'/'+view+'-'+theme+'-'+width+'.png',fullPage:!['detail','mobile-menu','review','more','bulk','views','selected','terms'].includes(view)})
+  if(shot)await p.screenshot({path:folder+'/'+view+'-'+theme+'-'+width+'.png',fullPage:!['detail','mobile-menu','review','more','bulk','views','selected','terms','edit','confidence'].includes(view)})
  }
  for(const w of [1440,390]){
   width=w
@@ -145,7 +145,10 @@ async function check(){
     await p.waitForFunction(()=>document.querySelector('.drawerBody').scrollTop>0)
    }
    await btn('Edit risk').click()
-   await audit('edit')
+   await p.selectOption('[name=confidence]','High')
+   assert(await p.locator('[name=evidence]').evaluate(el=>el.required))
+   await p.fill('[name=evidence]','Test reference for an illustrative scenario')
+   await audit('edit',true)
    await press('Escape')
    await nav('Assessment history')
    await click('.historyRow summary')
@@ -206,6 +209,25 @@ async function check(){
  await click('[data-band="High"]')
  assert.equal(await p.locator('button.entry').count(),3)
  await click('#clearSearch')
+ // Sample risks share a 20/25 score. Confidence only changes the tie order.
+ await click('[data-band="Critical"]')
+ await row.click()
+ await btn('Edit risk').click()
+ await p.selectOption('[name=confidence]','High')
+ await click('#form [type=submit]')
+ assert(await p.locator('[name=evidence]').evaluate(el=>!el.validity.valid))
+ await p.fill('[name=evidence]','Illustrative audit reference for test only')
+ await click('#form [type=submit]')
+ await p.locator('dialog').waitFor({state:'hidden'})
+ for(const [sort,first] of [['Score · Verify first','Unrated'],['Score · Strongest evidence','High']]){
+  await p.selectOption('#sortRisk',sort)
+  assert.equal(await row.locator('.confidence').innerText(),'Confidence: '+first)
+  assert.deepEqual(await p.locator('.entry .rating>b').allTextContents(),['20','20'])
+ }
+ const [exportFile]=await Promise.all([p.waitForEvent('download'),click('#csv')])
+ const lines=fs.readFileSync(await exportFile.path(),'utf8').split('\r\n')
+ assert(lines[0].endsWith('"Evidence confidence"')&&lines[1].endsWith('"High"'))
+ await audit('evidence-order',true)
  await nav('Compare')
  const left=await p.inputValue('#pick0')
  await click('#swap5')
@@ -245,6 +267,7 @@ async function check(){
     await row.click()
    }
    await btn('Edit risk').click()
+   await p.selectOption('[name=confidence]','Medium')
    await p.fill('[name=evidence]','Test reference '+w+t)
    await click('#form [type=submit]')
    await p.locator('dialog').waitFor({state:'hidden'})
@@ -253,6 +276,8 @@ async function check(){
    await p.locator('dialog').waitFor({state:'hidden'})
    await row.click()
    assert((await p.locator('.drawerBody').innerText()).includes('Test reference '+w+t))
+   assert.equal(await p.locator('.drawerBody .confidence').innerText(),'Confidence: Medium')
+   await audit('confidence',true)
    await btn('Reject').click()
    await p.locator('.archive summary').waitFor()
    assert.equal(await entries.count(),4)
@@ -284,12 +309,14 @@ async function check(){
  await btn('Edit risk').click()
  await p.selectOption('#form [name=likelihood]','5')
  await p.selectOption('#form [name=impact]','5')
+ await p.selectOption('[name=confidence]','Low')
  await click('#form [type=submit]')
  await p.locator('.entry .Critical').waitFor()
  assert.equal(await p.inputValue('#searchRisk'),'pricing')
  await p.reload()
  await p.locator('.plot').waitFor()
  assert.equal(await p.locator('.gauge b').innerText(),'25')
+ assert.equal(await p.locator('.review .confidence').innerText(),'Confidence: Low')
  await audit('history-chart')
  await nav('Risk register')
  await click('#pickAll')

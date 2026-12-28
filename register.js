@@ -1,3 +1,15 @@
+const confidenceLevels=['Unrated','Low','Medium','High']
+function confidenceTag(x,i){
+ const level=x.reviews[i].confidence
+ return `<span class="confidence ${level==='Unrated'?'unrated':''}" title="Reviewer confidence in the evidence for likelihood">Confidence: ${esc(level)}</span>`
+}
+function compareRisk(a,b){
+ if(order==='Risk name')return a.title.localeCompare(b.title)
+ if(order==='Lowest score')return a.score-b.score
+ const rank=r=>confidenceLevels.indexOf(current.reviews[r.i].confidence)
+ const tie=order==='Score · Verify first'?rank(a)-rank(b):order==='Score · Strongest evidence'?rank(b)-rank(a):0
+ return b.score-a.score||tie||b.impact-a.impact
+}
 let category='',progress='',order='Highest score',editing=-1
 function resetFilters(){category=progress='';order='Highest score'}
 function setupRegister(){
@@ -36,7 +48,7 @@ function registerPage(){
  <div class="meta">${svg('doc')}${esc(x.title)} · ${x.source==='Groq'?'AI-generated assessment · Groq':x.source+' assessment'}</div></div>
  <div class="actions">${moreButton(x)}${rs.length?`<a class="desktopTool" href="/pdf/${x.id}">${icon(4)}Export PDF</a>`:''}<button class="primary" onclick="edit(-1)">${svg('plus')}Add risk</button></div></div>
  ${x.rejected.length?`<details class="archive"><summary>Rejected suggestions (${x.rejected.length})</summary>
- ${x.rejected.map(({risk,review},i)=>`<div class="reviewBox"><b>${esc(risk.title)}</b><p>${esc(risk.reason)}</p><p>${esc(risk.action)}</p>
+ ${x.rejected.map(({risk,review},i)=>`<div class="reviewBox"><b>${esc(risk.title)}</b><p>Confidence: ${esc(review.confidence)}</p><p>${esc(risk.reason)}</p><p>${esc(risk.action)}</p>
  ${changeLog(review)}<button onclick="decide(this,${i},'Restore')">Restore</button><span role="alert"></span></div>`).join('')}</details>`:''}
  <div class="bands" role="group" aria-label="Filter by severity">
  ${['All',...levels].map(l=>`<button data-band="${l}" aria-pressed="false" onclick="pickBand(this)">${l==='All'?'<strong>All risks</strong>':pill(l)}<b>${l==='All'?rs.length:count(x,l)}</b></button>`).join('')}</div>
@@ -49,7 +61,8 @@ function registerPage(){
  <div class="searchBox">${svg('search')}<input id="searchRisk" type="search" aria-label="Search risks" placeholder="Search risk, owner or action" value="${esc(query)}" oninput="query=this.value;renderRows()"></div>
  ${options('Categories',[...new Set([...rs.map(r=>r.category),...(category?[category]:[])])].sort(),category,'category')}
  ${options('Statuses',['Open','In progress','Mitigated'],progress,'progress')}
- <select aria-label="Sort risks" onchange="order=this.value;renderRows()">${sel(['Highest score','Lowest score','Risk name'],order)}</select></div>
+ <select id="sortRisk" aria-label="Sort risks" onchange="order=this.value;registerPage();document.getElementById('sortRisk').focus()">${sel(['Highest score','Score · Verify first','Score · Strongest evidence','Lowest score','Risk name'],order)}</select></div>
+ <div class="confidenceGuide">Evidence confidence ${term('confidence')}${order.startsWith('Score ·')?'<span>Equal scores: '+(order.endsWith('first')?'unrated, low, medium, high':'high, medium, low, unrated')+'</span>':''}</div>
  <div class="row regCount"><span role="status" id="resultCount"></span><span id="fromMatrix" ${cell?'':'hidden'}></span><button id="clearSearch" class="link" onclick="clearSearch()">Clear filters</button></div>
  <div id="selection" hidden><label><input type="checkbox" id="pickAll" onchange="selectVisible(this.checked)">Select all matches</label>
  <span id="selectionCount" role="status"></span><button class="link" id="resetSelection" onclick="selectVisible(false)">Clear selection</button>
@@ -68,7 +81,7 @@ function filtered(){
  (!filter||filter===r.level||filter===r.likelihood+'x'+r.impact)&&
  (!progress||r.status===progress)&&(!category||r.category===category)&&
  [r.title,r.category,r.owner,r.action,r.reason,r.status,r.level].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
- .sort((a,b)=>order==='Risk name'?a.title.localeCompare(b.title):order==='Lowest score'?a.score-b.score:b.score-a.score||b.impact-a.impact)
+ .sort(compareRisk)
 }
 function renderRows(){
  const rows=filtered(),cell=filter.includes('x')
@@ -79,7 +92,7 @@ function renderRows(){
  $('#resultCount').textContent=rows.length+' of '+current.risks.length+' risks'
  $('#entries').innerHTML=rows.map(r=>`<div class="selectRow"><label><input class="pickRisk" type="checkbox" value="${r.i}" aria-label="Select ${esc(r.title)}" onchange="syncSelection()"></label><button class="entry" data-risk="${r.i}" aria-haspopup="dialog" onclick="inspectRisk(${r.i})">
  <span><b>${esc(r.title)}</b><span class="cat">${r.category}${xReviewLabel(r.i)}</span></span>
- <span class="rating"><b>${r.score}</b>${pill(r.level)}</span>
+ <span class="rating"><b>${r.score}</b>${pill(r.level)}${confidenceTag(current,r.i)}</span>
  <span class="who">${esc(r.owner)}</span><span class="state">${esc(r.status)}</span>
  <span class="what">${esc(r.action)}</span>${svg('next')}</button></div>`).join('')||
  `<div class="empty"><h2>${current.risks.length?'No matching risks':'No risks yet'}</h2><p>${current.risks.length?'Clear filters or try another search.':'Add your first risk to start the register.'}</p>
@@ -105,6 +118,7 @@ function inspectRisk(index){
  <h2 id="riskTitle" tabindex="-1">${esc(r.title)}</h2>
  <div class="meta">${r.category} · ${generated?svg('spark'):''}${origin}</div>
  <h3>Risk score ${term('rating')}</h3><div class="formula">${[['Likelihood',r.likelihood],['Impact',r.impact],['Score',r.score]].map(([t,n],i)=>`<div><span>${t}</span><b>${n}</b> / ${i===2?25:5}</div>`).join('')}</div>
+ <div class="confidenceGuide">${confidenceTag(x,index)} ${term('confidence','Detail')}</div>
  <p class="subnote">Likelihood ${r.likelihood} × impact ${r.impact} = ${r.score}/25. ${r.status==='Mitigated'?'Excluded from the active average.':'Included in the active average.'}</p>
  ${review.state?`<div class="reviewBox"><b>Review · ${review.state}</b>
  <p>Rejecting removes this risk from the register and scores. Restore it from the register’s rejected list.</p>
@@ -272,10 +286,10 @@ function exportRows(){
  const selected=new Set(selectedIndices())
  const rows=filtered().filter(r=>!selected.size||selected.has(r.i))
  if(!rows.length)return
- const data=[['Assessment','Risk','Category','Likelihood','Impact','Score','Severity','Owner','Status','Recommended action','Assumptions','Review','Reviewer evidence']]
+ const data=[['Assessment','Risk','Category','Likelihood','Impact','Score','Severity','Owner','Status','Recommended action','Assumptions','Review','Reviewer evidence','Evidence confidence']]
  for(const r of rows){
   const review=current.reviews[r.i]
-  data.push([current.title,r.title,r.category,r.likelihood,r.impact,r.score,r.level,r.owner,r.status,r.action,r.reason,review.state,review.evidence])
+  data.push([current.title,r.title,r.category,r.likelihood,r.impact,r.score,r.level,r.owner,r.status,r.action,r.reason,review.state,review.evidence,review.confidence])
  }
  const csv=data.map(row=>row.map(csvCell).join(',')).join('\r\n')
  const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}))

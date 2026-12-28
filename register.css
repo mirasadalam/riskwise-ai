@@ -146,3 +146,15 @@ body:has(dialog[open]){overflow:hidden}
 .statusHelp label{margin:0}
 #batchStatus{width:100%}
 .overview .regCount .saved{position:static;inset:auto;transform:none;color:var(--violet);background:none;box-shadow:none;margin:0;padding:0 4px;font-size:12px;line-height:1.5}
+
+.confidence{display:block;font-size:12px;line-height:1.4;letter-spacing:normal;font-weight:600;color:var(--violet);text-align:left}
+.confidence.unrated,#confidenceHelp,.confidenceGuide{color:var(--muted)}
+.confidenceGuide{display:flex;align-items:center;flex-wrap:wrap;font-size:13px;gap:4px}
+#register>.confidenceGuide{padding:8px 20px 0}
+.confidenceGuide>span:not(.termText,.confidence){font-size:12px}
+#confidenceHelp{font-size:13px;line-height:1.5;margin:6px 0 12px}
+.overview :is(.rating,.review>div):has(.confidence){display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 6px}
+.overview :is(.rating,.review>div) .confidence{grid-column:1/-1;font-size:11px}
+.overview .review{gap:14px}
+.focus5 .confidence{margin-top:8px}
+@media(max-width:760px){#register>.confidenceGuide{padding-inline:12px}.overview .entry .rating{justify-self:start}}
